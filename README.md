@@ -65,6 +65,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - 测试：本地 Playwright 390×844@3x（10 张全开）、360×800@3x、480×1096@1.5、桌面 1440×900 —— 比例一致、无裁切、物理像素不超过原图、文字在右、卡不超出屏幕；MuMu 模拟器重装后复测竖图/小图/横图均通过，0 报错。
 - 页面上线：`0525qiran/star-lily` 的 `e0d06cc`（index + memory-write）与 `4fe39d8`（APK 重建）。
 
+### 横屏 + 首页相册（2026-12-29 晚续）
+
+- **横屏**：`AndroidManifest.xml` 的 `screenOrientation` 从 `portrait` 改为 `fullSensor`（手机横拿自动横屏；系统关自动旋转也会跟传感器转）。`main3.html` 加短屏横屏双栏（顶部状态条收紧，左：此刻+相册 / 右：重要日子）；`memory-write.html` 横屏底栏 4 按钮一行。Playwright 844×390/800×360/740×360 + 竖屏无回归；MuMu `adb emu rotate` 转横屏验证（密度 320 时 CSS 840×336 双栏正常，横屏星河照片卡正常）。
+- **首页相册轮播**：`loadAlbum()` 改为并发读 `bag`（`__STARLILY_MEMORY_DRAFT__` 的 `photoWords[].path`，01→10，cap 用小标题）和 `photos`（section=memory，「放入首页」的照片接后面、去重），全空回退 3 张占位。大图 vei 备注显示当前小标题。已测：自动 4.5s 切换、要点/圆点、点开换图、断网回退。
+- **上线**：web `42399f9`（横屏）、`eb4a3d2`（相册）；APK `7f98127`、`f82fd3c`（最新，含相册修复，sha256 `d5d365306a76bc3c…`，13,000,369 字节，同下载链接）。
+- **MuMu 状态**：测试 `adb emu rotate` 后模拟器停在横屏且命令行转不回（配置文件在 Program Files 不可写）；系统旋转设置/密度已复原，模拟器与 MuMu 主程序已关闭；下次打开如仍横屏，点模拟器旋转按钮即可。App 已装在实例 0 里。
+
 ## 更新网页后重新打包
 
 - 云端内容（草稿、照片、动态、信件、天气、时间）是运行时联网读取的，**不用重新打包**。
