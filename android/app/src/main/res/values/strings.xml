@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">给你的星河</string>
+    <string name="title_activity_main">给你的星河</string>
+    <string name="package_name">com.starlily.app</string>
+    <string name="custom_url_scheme">com.starlily.app</string>
+</resources>

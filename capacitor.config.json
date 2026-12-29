@@ -1,0 +1,14 @@
+{
+  "appId": "com.starlily.app",
+  "appName": "给你的星河",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#01010a"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "native"
+    }
+  }
+}

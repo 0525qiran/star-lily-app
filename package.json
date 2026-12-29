@@ -1,0 +1,17 @@
+{
+  "name": "star-lily-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "星轨下的风雨兰 · Android wrapper (Capacitor)",
+  "scripts": {
+    "bundle-web": "node scripts/bundle-web.mjs",
+    "sync": "node scripts/bundle-web.mjs && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

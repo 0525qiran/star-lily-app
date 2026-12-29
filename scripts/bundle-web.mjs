@@ -1,0 +1,43 @@
+// 把 card2-starfield 里真正上线用到的网页文件复制进 www/，再交给 Capacitor 打进 APK。
+// 本地：默认取 ../web/card2-starfield；CI：WEB_SRC=$PWD/web（checkout 的 star-lily 仓库）。
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '..');
+const src = resolve(process.env.WEB_SRC || join(root, '..', 'web', 'card2-starfield'));
+const dest = join(root, 'www');
+
+const items = [
+  'index.html',
+  'main3.html',
+  'subpage.html',
+  'memory-write.html',
+  'cloud2.js',
+  'fullscreen.js',
+  'fullscreen.css',
+  'lunar.js',
+  'widgets.css',
+  'widgets.js',
+  'manifest.json',
+  'icon-192.png',
+  'icon-512.png',
+  'assets'
+];
+
+if (!existsSync(src)) {
+  console.error('web source not found: ' + src);
+  process.exit(1);
+}
+rmSync(dest, { recursive: true, force: true });
+mkdirSync(dest, { recursive: true });
+for (const item of items) {
+  const from = join(src, item);
+  if (!existsSync(from)) {
+    console.error('missing web file: ' + from);
+    process.exit(1);
+  }
+  cpSync(from, join(dest, item), { recursive: true });
+}
+console.log('bundled ' + items.length + ' items into ' + dest + ' from ' + src);
