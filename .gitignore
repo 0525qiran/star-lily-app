@@ -9,3 +9,4 @@ android/local.properties
 android/.idea/
 android/capacitor-cordova-android-plugins/build/
 *.log
+signing/

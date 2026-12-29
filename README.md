@@ -72,6 +72,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - **上线**：web `42399f9`（横屏）、`eb4a3d2`（相册）；APK `7f98127`、`f82fd3c`（最新，含相册修复，sha256 `d5d365306a76bc3c…`，13,000,369 字节，同下载链接）。
 - **MuMu 状态**：测试 `adb emu rotate` 后模拟器停在横屏且命令行转不回（配置文件在 Program Files 不可写）；系统旋转设置/密度已复原，模拟器与 MuMu 主程序已关闭；下次打开如仍横屏，点模拟器旋转按钮即可。App 已装在实例 0 里。
 
+### App 内检查更新（v1.1 / versionCode 2，2026-12-29 夜）
+
+- **APK 里**：所有页面引入 `app-update.js`（仅当 `Capacitor.isNativePlatform()` 为真时运行，网页直接跳过、不发请求）；`bundle-web.mjs` 把 `android/app/build.gradle` 的 versionCode / versionName 写成 `www/app-info.js`（`window.__STARLILY_APP_INFO__`）。
+- **远端**：Pages 根目录 `app-version.js`（`window.__STARLILY_UPDATE__ = {versionCode, versionName, apk, notes}`）。App 启动时动态加载（`?t=` 防缓存）；远端 versionCode 大于本地时底部浮出更新条「发现新版本 x.y」+ 说明 +「更新」/「×」；点「更新」用 `window.open(apk, '_system')` 调起系统浏览器下载（MuMu 实测打开系统 Chrome），提示改为下载说明并展示备用链接；点「×」本次会话（sessionStorage）不再弹。版本相同 / 远端取不到：静默。
+- **发版流程**：改 `android/app/build.gradle` 的 versionCode + versionName → 跑 `scripts\build-local.ps1` → 把 `app\out\starlily-debug.apk` 复制为 Pages 的 `apk/starlily-debug-<版本>.apk` → 更新 Pages 根 `app-version.js` 的 versionCode / versionName / apk / notes → 推送。
+- **签名**：固定使用 `.cache/android-tools/android-user/debug.keystore`（证书 SHA-256 `1c596e33…`），备份在 `app/signing/debug.keystore`（已 gitignore，不进公开仓库）；`build-local.ps1` 在缓存丢失时自动从备份恢复。**同一签名才能覆盖安装**；换签名需卸载重装（云端数据不丢，本机身份/草稿会重置）。
+- **已实测**：Playwright（模拟原生/网页）——有新版本弹、点更新调 `window.open(url,'_system')`、点稍后本次不再弹、版本相同/远端 404 不弹不报错、网页端不发请求；MuMu 模拟器——v1.1 覆盖 v1.0 成功且数据保留，本地/远端读到 2/1.1 不弹，临时把远端改成 v3 后刷新弹出「发现新版本 1.2」，点更新打开系统 Chrome，远端改回 v1.1 后不再弹（临时清单已还原）。
+- **当前线上**：`apk/starlily-debug-1.1.apk`（12,716,053 字节，sha256 `4c69f25173aaf556…`，versionCode 2 / versionName 1.1）。旧的 `starlily-debug-1.0.apk` 仍在但无更新检查，需要手动安装一次 1.1，之后才能收到 App 内更新提示。
+
 ## 更新网页后重新打包
 
 - 云端内容（草稿、照片、动态、信件、天气、时间）是运行时联网读取的，**不用重新打包**。
