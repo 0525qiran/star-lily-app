@@ -15,15 +15,32 @@
 
 ```powershell
 # 依赖工具首次准备好之后：
-powershell -ExecutionPolicy Bypass -File scripts\build-local.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 # 产物：android\app\build\outputs\apk\debug\app-debug.apk
 ```
+
+> 注意：命令是 `powershell`（Windows PowerShell 5.1），不是 `pwsh`（本机没有）。脚本只写 ASCII，避免 5.1 把无 BOM UTF-8 当 ANSI 读。
 
 工具链（仅首次，已装在工作区 `.cache/android-tools`）：
 
 - JDK 21（Temurin）→ `.cache/android-tools/jdk21`
 - Android cmdline-tools + `platforms;android-37`、`build-tools;37.0.0`、`platform-tools` → `.cache/android-tools/android-sdk`
 - Gradle 缓存 → `.cache/android-tools/gradle-home`
+
+工具安装要点（2026-12-29）：
+
+- D 盘根不可写，工具放在工作区 `.cache/android-tools`。
+- 系统 TEMP 对 Java 进程不可写，构建脚本已把 `TEMP/TMP/TMPDIR` 指到 `.cache/android-tools/tmp`，并设了 `ANDROID_USER_HOME`。
+- 2026 版 cmdline-tools 的 `android.exe` 依赖 JNA，跑不起来；经典 sdkmanager 又找不到 API 37。最后是从 Google 仓库 XML 直接下载 zip 解压：`platform-37.0_r02.zip` → `platforms/android-37.0`，`build-tools_r37_windows.zip` → `build-tools/37.0.0`，`platform-tools_r37.0.4-win.zip` → `platform-tools`。
+- Gradle 9.8.2 发行包官方地址会跳 GitHub release 导致超时；已手动放到 wrapper 缓存（从华为云镜像下载的同一文件，264652692 字节）。`gradle-wrapper.properties` 超时改成了 120000ms、retries 3。
+- 第一次构建 AGP 又自动补装了 `build-tools/36.0.0` 和 `platforms/android-37.0-2`（不影响结果）。
+
+## 已构建的 APK
+
+- 本地产物：`out/starlily-debug.apk`（12.1MB，versionCode 1 / versionName 1.0，debug 签名，Android Debug 证书 SHA-256 `1c596e335bacd56eea21ffca8e24c58771a2e9d1cb0d1d0ecf9c1a5885857e6b`）。
+- 手机下载：`https://0525qiran.github.io/star-lily/apk/starlily-debug-1.0.apk`（Pages 仓库 `apk/` 目录）。
+- 已验证：aapt2 badging（包名/应用名/minSdk 26/targetSdk 37/INTERNET 权限）、V2 签名、APK 内 `assets/public/` 含最新 `index.html`（loadMemoryDraft + PHOTO_SRC）、`memory-write.html`（选图 + 压缩）。
+- 尚未在真机运行验证（本机无模拟器/未连手机）。
 
 ## 更新网页后重新打包
 

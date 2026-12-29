@@ -1,5 +1,5 @@
-# 本机编译 debug APK（Windows）。需要先用 setup 脚本装好工具链。
-# 用法： powershell -ExecutionPolicy Bypass -File scripts\build-local.ps1
+# Build debug APK locally on Windows (ASCII only: Windows PowerShell 5.1 reads UTF-8 without BOM as ANSI).
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 $ErrorActionPreference = 'Stop'
 
 $app = Split-Path -Parent $PSScriptRoot
@@ -9,12 +9,23 @@ $jdkRoot = Join-Path $tools 'jdk21'
 $sdk = Join-Path $tools 'android-sdk'
 $gradleHome = Join-Path $tools 'gradle-home'
 
-$jdk = Get-ChildItem -LiteralPath $jdkRoot -Directory -ErrorAction Stop | Select-Object -First 1
-$env:JAVA_HOME = $jdk.FullName
+# jdk21 may be the JDK home itself (contains bin\java.exe) or wrap one more folder.
+if (Test-Path (Join-Path $jdkRoot 'bin\java.exe')) {
+  $jdkHome = $jdkRoot
+} else {
+  $jdkHome = (Get-ChildItem -LiteralPath $jdkRoot -Directory -ErrorAction Stop | Select-Object -First 1).FullName
+}
+$env:JAVA_HOME = $jdkHome
 $env:ANDROID_HOME = $sdk
 $env:ANDROID_SDK_ROOT = $sdk
 $env:GRADLE_USER_HOME = $gradleHome
-$env:Path = (Join-Path $jdk.FullName 'bin') + ';' + $env:Path
+$env:ANDROID_USER_HOME = Join-Path $tools 'android-user'
+$tmpDir = Join-Path $tools 'tmp'
+New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+$env:TEMP = $tmpDir
+$env:TMP = $tmpDir
+$env:TMPDIR = $tmpDir
+$env:Path = (Join-Path $jdkHome 'bin') + ';' + $env:Path
 
 Push-Location $app
 try {
