@@ -37,10 +37,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 
 ## 已构建的 APK
 
-- 本地产物：`out/starlily-debug.apk`（12.1MB，versionCode 1 / versionName 1.0，debug 签名，Android Debug 证书 SHA-256 `1c596e335bacd56eea21ffca8e24c58771a2e9d1cb0d1d0ecf9c1a5885857e6b`）。
+- 本地产物：`out/starlily-debug.apk`（13,000,369 字节，versionCode 1 / versionName 1.0，debug 签名，Android Debug 证书 SHA-256 `1c596e335bacd56eea21ffca8e24c58771a2e9d1cb0d1d0ecf9c1a5885857e6b`）。
 - 手机下载：`https://0525qiran.github.io/star-lily/apk/starlily-debug-1.0.apk`（Pages 仓库 `apk/` 目录）。
 - 已验证：aapt2 badging（包名/应用名/minSdk 26/targetSdk 37/INTERNET 权限）、V2 签名、APK 内 `assets/public/` 含最新 `index.html`（loadMemoryDraft + PHOTO_SRC）、`memory-write.html`（选图 + 压缩）。
-- 尚未在真机运行验证（本机无模拟器/未连手机）。
+- **已在 MuMu 模拟器实测通过**（用户桌面快捷方式的 MuMu 12，实例 0：华为 nova 10 / Android 15 / WebView 110 / 480dp 宽）：
+  - 冷启动：深色启动页（星河图标）→ 星河页星系；状态栏深色 + 浅色图标（最初是白底，已修）。
+  - 点屏幕 → 炸开成星空；点照片星 → 卡片显示云端草稿里上传的照片、标题、那句话；点文字星 → 显示草稿里的句子；`收起` / 点文字关闭正常。
+  - 右下 `◈` → 主界面 `main3.html`：手机单列布局（自然滚动、状态条 460×69、无横向溢出），天气随后正常显示 11° 阴。
+  - 在 App 内打开 `memory-write.html`：10 组照片 + 12 条文字，加载云端/本机草稿，缩略图正常；点「选照片」弹出系统 Photo Picker，返回键回到编辑页。
+  - logcat 无 JS 控制台错误 / 无崩溃。
+  - 模拟器测试时把系统旋转临时设为竖屏锁（`accelerometer_rotation=0`、`user_rotation=0`）；App 自身已加 `screenOrientation="portrait"`。
+- **未在真实华为/OPPO 手机上验证**：模拟器是 AOSP WebView 110，真机系统 WebView 版本和厂商 ROM 可能不同，需要实机再确认。
+
+### 首版之后的修正（2026-12-29）
+
+- 顶部状态栏原本露出白色窗口底：把 `values/styles.xml` 改为纯深色 AppCompat 主题，新增 `values/colors.xml`（`app_background=#01010A`），窗口背景、状态栏、导航栏都设成深色；状态栏/导航栏图标强制浅色；启动主题加 `windowSplashScreenBackground`。
+- `AndroidManifest.xml` 的主 Activity 加 `android:screenOrientation="portrait"`，避免横屏时排版走样。
+- `memory-write.html` 去掉“明天接入星河”等过期文案，按钮改名「恢复默认旧文案」并说明不会删已上传照片。
 
 ## 更新网页后重新打包
 
