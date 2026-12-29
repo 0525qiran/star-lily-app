@@ -37,7 +37,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 
 ## 已构建的 APK
 
-- 本地产物：`out/starlily-debug.apk`（13,000,369 字节，versionCode 1 / versionName 1.0，debug 签名，Android Debug 证书 SHA-256 `1c596e335bacd56eea21ffca8e24c58771a2e9d1cb0d1d0ecf9c1a5885857e6b`）。
+- 本地产物：`out/starlily-debug.apk`（13,000,369 字节，sha256 `8aca3a4c3cbeb40107c20d0d11f175dea7d58f7995bbbfac649b49d0aa56a33c`，versionCode 1 / versionName 1.0，debug 签名，Android Debug 证书 SHA-256 `1c596e335bacd56eea21ffca8e24c58771a2e9d1cb0d1d0ecf9c1a5885857e6b`）。
 - 手机下载：`https://0525qiran.github.io/star-lily/apk/starlily-debug-1.0.apk`（Pages 仓库 `apk/` 目录）。
 - 已验证：aapt2 badging（包名/应用名/minSdk 26/targetSdk 37/INTERNET 权限）、V2 签名、APK 内 `assets/public/` 含最新 `index.html`（loadMemoryDraft + PHOTO_SRC）、`memory-write.html`（选图 + 压缩）。
 - **已在 MuMu 模拟器实测通过**（用户桌面快捷方式的 MuMu 12，实例 0：华为 nova 10 / Android 15 / WebView 110 / 480dp 宽）：
@@ -54,6 +54,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - 顶部状态栏原本露出白色窗口底：把 `values/styles.xml` 改为纯深色 AppCompat 主题，新增 `values/colors.xml`（`app_background=#01010A`），窗口背景、状态栏、导航栏都设成深色；状态栏/导航栏图标强制浅色；启动主题加 `windowSplashScreenBackground`。
 - `AndroidManifest.xml` 的主 Activity 加 `android:screenOrientation="portrait"`，避免横屏时排版走样。
 - `memory-write.html` 去掉“明天接入星河”等过期文案，按钮改名「恢复默认旧文案」并说明不会删已上传照片。
+
+### 照片卡改版 + 清晰度（2026-12-29 晚）
+
+- **不再裁切**：`#ph` 去掉写死的 4:3；`layoutPhotoCard()` 按原图 `naturalWidth/naturalHeight` 计算显示宽高，`background-size:100% 100%` 整张完整显示（竖图 900×1600 这类不再被裁掉大半）。
+- **像素不凭空硬拉**：显示尺寸不超过「原图物理像素 ÷ devicePixelRatio」（1:1 落屏），小图（如 588×579）不会被放大到糊；卡的显示尺寸和位置由 `placeCard()` 按实际 `offsetWidth/offsetHeight` 重新夹进安全区。
+- **文字在旁边透明显示**：`.card-in` 去掉毛玻璃底板/边框，改成 flex 横排：左侧圆角图片 + 右侧文字列（序号 / 小标题 / 一句话 / 收起），文字用多层 text-shadow，直接浮在星空上；窄屏文字列约 92–118px。
+- **画布更清晰**：`DPR_HI` 3→4（更贴近 2K 屏原生 3.5），`Q_START` 2.2→3.0（起步就接近 native），`Q_MIN` 2.0→2.2（清晰度地板）；像素预算仍 4.8M，`?low=1`/`?dpr=`/`?high=1` 保留。
+- **以后上传更清楚**：`memory-write.html` 压缩从最长边 1600px / q0.82 → **2048px / q0.86**；已上传的旧图保持原分辨率（可点「换一张」重新选原图覆盖）。
+- 测试：本地 Playwright 390×844@3x（10 张全开）、360×800@3x、480×1096@1.5、桌面 1440×900 —— 比例一致、无裁切、物理像素不超过原图、文字在右、卡不超出屏幕；MuMu 模拟器重装后复测竖图/小图/横图均通过，0 报错。
+- 页面上线：`0525qiran/star-lily` 的 `e0d06cc`（index + memory-write）与 `4fe39d8`（APK 重建）。
 
 ## 更新网页后重新打包
 
