@@ -100,3 +100,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - **发版注意**：每次发新版要同步改 ① uild.gradle versionCode/versionName；② main3.html 的 #appDownload href（及 App 描述）；③ pp-version.js 的 versionCode/versionName/apk/notes；④ 上传新 APK。网页里设置→应用的下载按钮**没有走清单**，是写死的版本文件名。
 - git push 在大文件（APK）上不稳时，可用 GitHub Contents API PUT 上传（见 .tmp/pw/deploy-1.2-api.py）；顺序：APK → main3 → app-version.js。
 - MuMu 实测：1.1→1.2 覆盖安装成功、数据保留；App 内 3/1.2 对 3/1.2 不弹提示；设置→检查更新显示「已是最新版本（1.2）。」；纯净模式正常；星河页含洗牌与全屏同步逻辑。
+
+## v1.3（versionCode 4）— 2027-01-01 凌晨
+
+- 新增**区域级定位**：首页「双城」卡片头部「定位」按钮（手机上也显示头部了）；城市显示为 `城市·区`（如 `重庆·渝中`）；设置里新增「这台设备 Y/L」（`starlily-who` 存本机），定位/随笔/纪念日按它记账；身份不明确时自动定位跳过，手动点定位会打开设置提示先选身份。
+- **只存城市 + 区名 + 城市中心坐标**（open-meteo），设备坐标用完即丢；反查用 BigDataCloud（`localityLanguage=zh-Hans`）；失败时 IP 兜底链 ipinfo.io → api.ip.sb → ipwho.is；拒绝授权不兜底；30 分钟节流（`starlily-loc-at`）；手动点「定位」强制新位置（maximumAge 0）。
+- App：新增 `@capacitor/geolocation@9.0.1`（Android 只申请 `ACCESS_COARSE_LOCATION`，无 FINE；插件对象在 WebView 里是 `window.Capacitor.Plugins.Geolocation`，没有 `registerPlugin`）；`build.gradle` 4/1.3。APK `out/starlily-debug.apk` 22,785,652 字节，sha256 `b47b930b64e47ef98c23510206226ff7be948938e2c0e8a7216bb2681cec7a59`，证书 SHA-256 仍 `1c596e33…`。包变大（12.7→22.8MB）是定位插件带入 Play Services Location 依赖。
+- 线上：`apk/starlily-debug-1.3.apk`（commit `a315d00de`）、`main3.html`（`aed5c1632`）、`app-version.js`（`6b8afa10c`，4/1.3）。**发版时记得同步改 main3 的 `#appDownload` href**。
+- 测试注意：**别对真实资料跑定位测试**（第一次 App 测试因 CDP 注入的补丁被 Capacitor 重新注入覆盖，导致真实资料被改成大连，已恢复）。App 端安全测试见 `.tmp/pw/test-app-geoloc2.py`（先设 `starlily-loc-at` 节流 + 加载后 Runtime.evaluate 打 fetch 补丁 + 设 `starlily-who=me` 再点定位）。MuMu 模拟器已卸载 App 并关机。
+- 使用：每台设备在 **设置 → 这台设备** 里选自己是 Y 还是 L；Y 手机选 Y、她手机选 L（一次即可，存本机）。
