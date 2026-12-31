@@ -91,3 +91,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - 目前是 **debug 签名**：以后做正式包要固定签名，否则覆盖安装可能提示签名不一致，只能卸载重装（云端数据不丢，本机记住的身份会重置）。
 - 入口是 `www/index.html`（星河页），星页右下 `◈` 回主界面 `main3.html`。
 - 手机上安装需允许浏览器/文件管理器「安装未知应用」。
+
+## v1.2（versionCode 3）— 2026-12-31
+
+- 含：星河洗牌顺序（一轮不重复）、全屏与炸开同步、功能区「设置」入口、设置里「纯净模式」与「安卓 App」块（网页显示下载 APK，App 内换成「检查更新」）、电脑端宽屏加宽（≥1280/≥1440/≥1800 三档）、手机端面板横向溢出修复。
+- APK：out/starlily-debug.apk，12,721,065 字节，sha256 2fc14735905b850d5f2fc4745a9f0a093521c61a9d622a11a8320e1235df0740；versionCode 3 / versionName 1.2；签名证书 SHA-256 仍为 1c596e33…（可覆盖 1.0/1.1 安装，数据保留）。
+- 线上：pk/starlily-debug-1.2.apk（commit 2199daa8）；main3.html（commit 02494525，设置里带下载入口，#appDownload 的 href 写死为 pk/starlily-debug-1.2.apk）；pp-version.js（commit e984e7ce7，versionCode 3 / 1.2）。
+- **发版注意**：每次发新版要同步改 ① uild.gradle versionCode/versionName；② main3.html 的 #appDownload href（及 App 描述）；③ pp-version.js 的 versionCode/versionName/apk/notes；④ 上传新 APK。网页里设置→应用的下载按钮**没有走清单**，是写死的版本文件名。
+- git push 在大文件（APK）上不稳时，可用 GitHub Contents API PUT 上传（见 .tmp/pw/deploy-1.2-api.py）；顺序：APK → main3 → app-version.js。
+- MuMu 实测：1.1→1.2 覆盖安装成功、数据保留；App 内 3/1.2 对 3/1.2 不弹提示；设置→检查更新显示「已是最新版本（1.2）。」；纯净模式正常；星河页含洗牌与全屏同步逻辑。
