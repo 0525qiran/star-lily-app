@@ -109,3 +109,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - 线上：`apk/starlily-debug-1.3.apk`（commit `a315d00de`）、`main3.html`（`aed5c1632`）、`app-version.js`（`6b8afa10c`，4/1.3）。**发版时记得同步改 main3 的 `#appDownload` href**。
 - 测试注意：**别对真实资料跑定位测试**（第一次 App 测试因 CDP 注入的补丁被 Capacitor 重新注入覆盖，导致真实资料被改成大连，已恢复）。App 端安全测试见 `.tmp/pw/test-app-geoloc2.py`（先设 `starlily-loc-at` 节流 + 加载后 Runtime.evaluate 打 fetch 补丁 + 设 `starlily-who=me` 再点定位）。MuMu 模拟器已卸载 App 并关机。
 - 使用：每台设备在 **设置 → 这台设备** 里选自己是 Y 还是 L；Y 手机选 Y、她手机选 L（一次即可，存本机）。
+
+## v1.4（versionCode 5）— 2027-01-01
+
+- 改名 **YL**（capacitor.config appName、strings.xml、网页标题、manifest name/short_name）；新图标「风雨兰剪影 + 星轨弧」（`web/card2-starfield/icon-512.png`，由 `.tmp/pw/make-yl-icon.py` 从 `assets/fg-alpha.webp` 裁花 + 画星轨弧生成；安卓图标/11 张 splash 由 `scripts/make-android-assets.py` 重生成）；旧图标备份 `backups/2027-01-01/_before-icon/`。
+- 启动过场：`launch.js` / `launch.css` / `launch-lily.png` / `launch-arcs.png`（已加入 `scripts/bundle-web.mjs` items）。原生冷启动显示一次（sessionStorage `yl-launch-shown`）；`?launch=1` 可预览；花轻摆 1.3s → 星轨弧 1.75s 转 100° → "YL"/副标题淡入 → 1.82s 淡出，点按跳过；`prefers-reduced-motion`/矮屏适配。`index.html` 的 rAF 主循环等 `yl-launch-done` 再开始（星系诞生不丢）；main3 只覆盖。**入口顺序未改（仍 index 星河）**。
+- APK：23,380,566 字节，sha256 `55706ca64415db422cda9310f5e4284d933011c5dec0a93a009ec8d0b325069e`，versionCode 5 / 1.4，label `YL`，证书不变。首版 1.4（`4f13e425…`，横屏布局未修）未发放；已用 `deploy-1.4-fix-api.py` 重传 `launch.css` + APK。
+- 部署注意：逐文件 Contents API PUT 会各生成一个 commit → 多个 Pages 构建排队（13 文件 ~3–5 分钟）；建议改用 Git Data API 合并一次提交。
+- MuMu 实测：冷启动过场显示并正常结束（launchShow=true, shownFlag=1），随后 phase born→galaxy；横屏 1680×720 修后不挤。模拟器已卸载 App 并关机。
