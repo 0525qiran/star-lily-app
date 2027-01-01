@@ -17,6 +17,8 @@ const items = [
   'cloud2.js',
   'fullscreen.js',
   'app-update.js',
+  'visit-log.js',
+  'visits.html',
   'launch.js',
   'launch.css',
   'launch-lily.png',

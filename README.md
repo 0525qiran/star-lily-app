@@ -117,3 +117,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - APK：23,380,566 字节，sha256 `55706ca64415db422cda9310f5e4284d933011c5dec0a93a009ec8d0b325069e`，versionCode 5 / 1.4，label `YL`，证书不变。首版 1.4（`4f13e425…`，横屏布局未修）未发放；已用 `deploy-1.4-fix-api.py` 重传 `launch.css` + APK。
 - 部署注意：逐文件 Contents API PUT 会各生成一个 commit → 多个 Pages 构建排队（13 文件 ~3–5 分钟）；建议改用 Git Data API 合并一次提交。
 - MuMu 实测：冷启动过场显示并正常结束（launchShow=true, shownFlag=1），随后 phase born→galaxy；横屏 1680×720 修后不挤。模拟器已卸载 App 并关机。
+
+## v1.5（versionCode 6）— 2027-01-01 上午
+
+- 新增设备访问记录：`visit-log.js`（4 个页面加载）+ `visits.html`（记录页）；`bundle-web.mjs` items 加 `visit-log.js`、`visits.html`；`main3.html` 设置里加「查看设备访问记录 →」链接、下载链接 → `apk/starlily-debug-1.5.apk`。
+- 记录存 `bag` 隐藏行 `__STARLILY_VISITS__`（`note={v:1,visits:[…]}`，最多 300 条；打开记一条 `open`，后台 >30 分钟回来记 `resume`；同标签会话只记一次打开；字段：t/ev/did/who/via/page/app/label/ua/w/h/dpr/tz/lang；不记录精确位置）。
+- APK：23,389,462 字节，sha256 `0de7ece9b86ac87f4c5f085384d433b0c8b7de72c5a570cd1ed95dd963c13088`，versionCode 6 / 1.5，label YL，证书不变。线上 `apk/starlily-debug-1.5.apk`；`app-version.js` 6/1.5。
+- 部署：`deploy-1.5-gitdata.py` 用 Git Data API 一次提交（commit `52170da0a`，一次 Pages 构建）。**以后优先用 Git Data API**，别逐文件 Contents PUT。
+- 测试：`test-visits.py` 全过；伪造原生分支（via=app、label 含 YL App、app=1.5）通过；真实云端保持 2 行 bag。MuMu 1.5 实测没做成（切飞行模式后 adb 挂、重启 offline，已请求关机）。
