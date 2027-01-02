@@ -154,3 +154,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - 新增原生插件 `AlbumNativePlugin.java`（`saveToGallery` → `Pictures/YL`（API 29+ MediaStore）；`shareImage`/`shareText` → 系统分享面板）；`MainActivity` 于 `super.onCreate` 前 `registerPlugin(AlbumNativePlugin.class)`；`AndroidManifest.xml` 加 `WRITE_EXTERNAL_STORAGE (maxSdkVersion=28)`；Web 引入 `capacitor.js`（`bundle-web.mjs` items 加 `capacitor.js`）。
 - 预览干净：照片瓦片不显示文字/徽标；「已在记忆展示中」只在记忆编辑界面显示。
 - 测试 `test-album-19.py` 全过；APK 23,444,409 字节，sha256 `78099bfe65627c0e680768756f2c514d4bd13fd29e6b0a28918cb3bae8b45458`；线上 commit `a4083f6f9`。
+
+### v1.10（versionCode 11）· 2027-01-02
+- 依赖新增 `@capacitor/app@9.0.3`（系统返回键 `backButton` 事件 + `exitApp`）；各页面引入 `capacitor.js` + `orientation-ask.js`；`bundle-web.mjs` items 加 `orientation-ask.js`。
+- 返回主界面时回到功能区预览（`sessionStorage['yl-return-fn']`）；各页系统返回逐级（album 弹层→查看器→多选→二级→一级→上一级；main3 弹层→功能区→主界面才退出）。
+- 横屏：`AndroidManifest.xml` 主 Activity `screenOrientation="portrait"`；`AlbumNativePlugin.setOrientation({mode:'portrait'|'landscape'})`；`orientation-ask.js` 监听 `deviceorientation.gamma` 显示底部确认提示（横屏查看 / 保持竖屏），回正自动回竖屏。
+- 相册：查看器全净（删 vClose/vCount/vPrev/vNext/vHint）、长按直接多选、底部操作 7 项含新建相册、备注 sheet、顶栏「!」说明 sheet 与新建相册置顶、去 `.albmore`、封面 `aspect-ratio:1`、触摸长按后拖动框选（直接滑动=滚动）。
+- 主界面手机端：`--dockH` 动态量测 `#rightDock` 高度，`--mobTop` 与功能区面板都排在其下；撤销 1.8 的隐藏做法。
+- 测试 `test-back-orient-110.py`、`test-album-110.py` 全过；APK 23,465,697 字节，sha256 `5b836b63e10207171e2079161514eb7ef47b3e702fc9820674d4cdb8a495fbd0`；线上 commit `e61754ec0`。

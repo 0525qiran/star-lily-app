@@ -120,6 +120,33 @@ public class AlbumNativePlugin extends Plugin {
         }
     }
 
+    /** 横屏确认：只有用户点了「横屏查看」才允许横屏；竖屏时锁回竖屏。 */
+    @PluginMethod
+    public void setOrientation(PluginCall call) {
+        final String mode = call.getString("mode", "portrait");
+        try {
+            final android.app.Activity act = getActivity();
+            if (act == null) { call.reject("no activity"); return; }
+            act.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if ("landscape".equals(mode)) {
+                            act.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                        } else {
+                            act.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                        }
+                    } catch (Exception ignored) { }
+                }
+            });
+            JSObject ret = new JSObject();
+            ret.put("mode", mode);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("切换方向失败: " + e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void shareText(PluginCall call) {
         String text = call.getString("text", "");

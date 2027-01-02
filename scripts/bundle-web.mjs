@@ -16,6 +16,7 @@ const items = [
   'memory-write.html',
   'album.html',
   'capacitor.js',
+  'orientation-ask.js',
   'cloud2.js',
   'fullscreen.js',
   'app-update.js',
