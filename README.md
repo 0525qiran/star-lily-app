@@ -147,3 +147,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - 手机端功能区展开时隐藏上方卡片/品牌字，面板上移占位。
 - 相册页底部加「旧版「记忆文案」编辑页 → `memory-write.html`」入口。
 - 测试 `test-main3-fixes-18.py` 全过；APK 23,394,149 字节，sha256 `e5316d6451e853165289afe2f461f5688d0a04be20bd41a2f40a4ba1845f9c6a`；线上 commit `815dfa2e3`。
+
+### v1.9（versionCode 10）· 2027-01-02
+- 相册二级分类（`albums` + 每张 `alb`，默认相册 `default`，封面 `cover` 默认第一张可在相册设置更换）、照片备注 `memo`。
+- 全屏查看器：铺满、双指/双击/滚轮放大、拖动平移、上滑显示文字/下滑收起、左右滑翻页、长按照片设置（备注/设封面/移到相册/保存到手机/分享/多选/删除）；长按相册卡片或「相册设置」：改名/备注/封面/保存全部/分享/多选/删除相册。
+- 新增原生插件 `AlbumNativePlugin.java`（`saveToGallery` → `Pictures/YL`（API 29+ MediaStore）；`shareImage`/`shareText` → 系统分享面板）；`MainActivity` 于 `super.onCreate` 前 `registerPlugin(AlbumNativePlugin.class)`；`AndroidManifest.xml` 加 `WRITE_EXTERNAL_STORAGE (maxSdkVersion=28)`；Web 引入 `capacitor.js`（`bundle-web.mjs` items 加 `capacitor.js`）。
+- 预览干净：照片瓦片不显示文字/徽标；「已在记忆展示中」只在记忆编辑界面显示。
+- 测试 `test-album-19.py` 全过；APK 23,444,409 字节，sha256 `78099bfe65627c0e680768756f2c514d4bd13fd29e6b0a28918cb3bae8b45458`；线上 commit `a4083f6f9`。
