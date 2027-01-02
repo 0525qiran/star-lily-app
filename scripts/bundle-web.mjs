@@ -14,6 +14,7 @@ const items = [
   'main3.html',
   'subpage.html',
   'memory-write.html',
+  'album.html',
   'cloud2.js',
   'fullscreen.js',
   'app-update.js',

@@ -132,3 +132,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - **（隐性）记录页移出软件**：bundle-web 移除 `visits.html`；主界面设置删掉「查看设备访问记录 →」；上报 `visit-log.js` 保留。本机后台监控在 `tools/visit-monitor/`（不打包）。
 - `main3.html` 下载链接 → `apk/starlily-debug-1.6.apk`；`app-version.js` 1.6 / versionCode 7，notes 只写入口顺序（不含隐性记录的字样）。
 - 规则见 `docs/TECH-SPEC.md §7` 与 `docs/INTERNAL-LOG.md`。
+
+## v1.7（versionCode 8）— 2027-01-02 下午
+
+- 相册页 `album.html`（新）：上传（Storage `album/`）、浏览/删除；数据在 `bag` 隐藏行 `__STARLILY_ALBUM__`；「选择加入记忆展示」开关 → 多选/框选（最多 10）→ 逐张标签+一段话 → 写入记忆草稿 `photoWords`（选中在前 + 原有未选中的补到 10 + 空位补空）并回写相册 tag/txt；星河空位占位（`PHOTO_EMPTY`）。
+- 动态配图：`subpage.html?s=mood` 可选最多 4 张 → Storage `moments/` → photos `section='moments', caption='#m<id>'` → 列表显示缩略图；删动态连带删图。
+- 主界面 tile 加「相册」并重编号（相册 V / 记忆 VI / 设置 VII）；`bundle-web.mjs` items 加 `album.html`；下载链接 → `apk/starlily-debug-1.7.apk`；`app-version.js` 8/1.7。
+- APK：23,393,325 字节，sha256 `b62250d1036c11557ac26a7e832d4c8af21714ec574496ef45c57dbbc19c7184`；线上 commit `508e3dd69`。测试 `test-album-mood-17.py`（mock 云端+Storage）全过。
