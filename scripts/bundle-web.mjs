@@ -15,6 +15,7 @@ const items = [
   'subpage.html',
   'memory-write.html',
   'album.html',
+  'capacitor.js',
   'cloud2.js',
   'fullscreen.js',
   'app-update.js',
