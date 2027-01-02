@@ -125,3 +125,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - APK：23,389,462 字节，sha256 `0de7ece9b86ac87f4c5f085384d433b0c8b7de72c5a570cd1ed95dd963c13088`，versionCode 6 / 1.5，label YL，证书不变。线上 `apk/starlily-debug-1.5.apk`；`app-version.js` 6/1.5。
 - 部署：`deploy-1.5-gitdata.py` 用 Git Data API 一次提交（commit `52170da0a`，一次 Pages 构建）。**以后优先用 Git Data API**，别逐文件 Contents PUT。
 - 测试：`test-visits.py` 全过；伪造原生分支（via=app、label 含 YL App、app=1.5）通过；真实云端保持 2 行 bag。MuMu 1.5 实测没做成（切飞行模式后 adb 挂、重启 offline，已请求关机）。
+
+## v1.6（versionCode 7）— 2027-01-02
+
+- **入口顺序**：`bundle-web.mjs` items 由 `index.html` 改为 `star.html`，并在打包末尾写 `www/index.html` 为 launcher（`location.replace('main3.html')`）→ App 打开先主界面；网页根 `index.html` 是网页端的 redirect → `star.html`（不变）。`main3.html` 记忆 tile、`memory-write.html` 看星河、`subpage.html` memory 重定向都改指 `star.html`；`manifest.json` start_url → `./star.html`；`visit-log.js` 页名 `star.html → 星河`。
+- **（隐性）记录页移出软件**：bundle-web 移除 `visits.html`；主界面设置删掉「查看设备访问记录 →」；上报 `visit-log.js` 保留。本机后台监控在 `tools/visit-monitor/`（不打包）。
+- `main3.html` 下载链接 → `apk/starlily-debug-1.6.apk`；`app-version.js` 1.6 / versionCode 7，notes 只写入口顺序（不含隐性记录的字样）。
+- 规则见 `docs/TECH-SPEC.md §7` 与 `docs/INTERNAL-LOG.md`。

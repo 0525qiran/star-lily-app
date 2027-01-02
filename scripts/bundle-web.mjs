@@ -10,7 +10,7 @@ const src = resolve(process.env.WEB_SRC || join(root, '..', 'web', 'card2-starfi
 const dest = join(root, 'www');
 
 const items = [
-  'index.html',
+  'star.html',
   'main3.html',
   'subpage.html',
   'memory-write.html',
@@ -18,7 +18,6 @@ const items = [
   'fullscreen.js',
   'app-update.js',
   'visit-log.js',
-  'visits.html',
   'launch.js',
   'launch.css',
   'launch-lily.png',
@@ -56,4 +55,10 @@ const info = { versionCode: vc ? Number(vc[1]) : 0, versionName: vn ? vn[1] : '0
 writeFileSync(join(dest, 'app-info.js'),
   'window.__STARLILY_APP_INFO__ = ' + JSON.stringify(info) + ';\n', 'utf8');
 console.log('app-info: versionCode=' + info.versionCode + ' versionName=' + info.versionName);
-console.log('bundled ' + items.length + ' items into ' + dest + ' from ' + src);
+// App launcher: App 打开后先进入主界面；网页根的 index.html 仍然是「先星河」
+writeFileSync(join(dest, 'index.html'),
+  '<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+  '<meta name="theme-color" content="#04070e">\n<title>YL</title>\n' +
+  '<script>location.replace(\'main3.html\');</script>\n</head>\n<body></body>\n</html>\n', 'utf8');
+console.log('bundled ' + items.length + ' items into ' + dest + ' from ' + src + ' (+ app launcher index.html)');
