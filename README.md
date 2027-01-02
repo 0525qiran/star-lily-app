@@ -139,3 +139,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-local.ps1
 - 动态配图：`subpage.html?s=mood` 可选最多 4 张 → Storage `moments/` → photos `section='moments', caption='#m<id>'` → 列表显示缩略图；删动态连带删图。
 - 主界面 tile 加「相册」并重编号（相册 V / 记忆 VI / 设置 VII）；`bundle-web.mjs` items 加 `album.html`；下载链接 → `apk/starlily-debug-1.7.apk`；`app-version.js` 8/1.7。
 - APK：23,393,325 字节，sha256 `b62250d1036c11557ac26a7e832d4c8af21714ec574496ef45c57dbbc19c7184`；线上 commit `508e3dd69`。测试 `test-album-mood-17.py`（mock 云端+Storage）全过。
+
+### v1.8（versionCode 9）· 2027-01-02
+- 首页「记忆相册」支持手动左右滑动（触摸 + 桌面鼠标；`dragstart` 阻止原生图片拖拽）；轻点仍打开大图，滑动后 400ms 内不误触。
+- 设置打开不再自动聚焦城市输入框（不弹手机键盘）。
+- 功能区收起 / 返回（`pageshow`、`popstate`、点 tile）后直接回到主界面。
+- 手机端功能区展开时隐藏上方卡片/品牌字，面板上移占位。
+- 相册页底部加「旧版「记忆文案」编辑页 → `memory-write.html`」入口。
+- 测试 `test-main3-fixes-18.py` 全过；APK 23,394,149 字节，sha256 `e5316d6451e853165289afe2f461f5688d0a04be20bd41a2f40a4ba1845f9c6a`；线上 commit `815dfa2e3`。
